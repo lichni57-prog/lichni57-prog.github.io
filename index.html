@@ -25,4 +25,74 @@ button{background:var(--accent);color:var(--on);font-weight:700;cursor:pointer}
 #swap{display:block;width:58px;height:58px;margin:-8px auto;position:relative;border:4px solid var(--bg);border-radius:50%;font-size:24px}
 p{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
 #refresh{width:100%;padding:15px;margin-top:20px;border-radius:30px;font-size:16px}
-a{c
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Курс валют</h1>
+  <div class="card">
+    <label for="from">Отдаю</label>
+    <select id="from"></select>
+    <input id="amount" inputmode="decimal" value="100" maxlength="12" aria-label="Сумма">
+  </div>
+  <button id="swap" aria-label="Поменять валюты местами">⇅</button>
+  <div class="card">
+    <label for="to">Получу</label>
+    <select id="to"></select>
+    <output id="result">—</output>
+  </div>
+  <p id="rate"></p>
+  <p id="status" role="status"></p>
+  <button id="refresh">Обновить курсы</button>
+  <p><a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
+</main>
+<script>
+const CURRENCIES = {USD:"Доллар США",EUR:"Евро",RUB:"Российский рубль",TJS:"Таджикский сомони",UZS:"Узбекский сум",KZT:"Казахстанский тенге",KGS:"Киргизский сом",CNY:"Китайский юань",TRY:"Турецкая лира",AED:"Дирхам ОАЭ",GBP:"Фунт стерлингов"};
+const $ = id => document.getElementById(id);
+const from = $("from"), to = $("to"), amount = $("amount");
+for (const list of [from, to])
+  for (const code in CURRENCIES) list.add(new Option(code + " — " + CURRENCIES[code], code));
+from.value = "USD";
+to.value = "TJS";
+
+let data = null;
+const format = (n, digits = 2) =>
+  n.toLocaleString("ru-RU", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+const day = () => new Date(data.time_last_update_unix * 1000).toLocaleDateString("ru-RU");
+
+function convert() {
+  if (!data) return;
+  const rate = data.rates[to.value] / data.rates[from.value];
+  const sum = parseFloat(amount.value.replace(/\s/g, "").replace(",", ".")) || 0;
+  $("result").textContent = format(sum * rate);
+  $("rate").textContent = `1 ${from.value} = ${format(rate, rate >= 0.01 ? 4 : 6)} ${to.value}`;
+  $("status").textContent = "Курс от " + day();
+}
+
+async function refresh() {
+  $("status").textContent = "Обновляю курсы…";
+  try {
+    const response = await fetch("https://open.er-api.com/v6/latest/USD");
+    const fresh = await response.json();
+    if (fresh.result !== "success") throw new Error("bad response");
+    data = fresh;
+    try { localStorage.setItem("rates", JSON.stringify(fresh)); } catch {}
+    convert();
+  } catch {
+    convert();
+    $("status").textContent = data
+      ? "Нет связи. Курс от " + day()
+      : "Нет интернета. Нажмите «Обновить курсы»";
+  }
+}
+
+amount.oninput = from.onchange = to.onchange = convert;
+$("swap").onclick = () => { [from.value, to.value] = [to.value, from.value]; convert(); };
+$("refresh").onclick = refresh;
+try { data = JSON.parse(localStorage.getItem("rates")); } catch {}
+convert();
+refresh();
+</script>
+</body>
+</html>
