@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Курс валют</title>
+<meta name="theme-color" content="#0f7a52">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#13261e;--muted:#5d7267;--accent:#0f7a52;--on:#fff;--soft:#e2f2ea;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a15;--card:#182721;--ink:#eaf4ef;--muted:#93a89d;--accent:#3ccf91;--on:#06251a;--soft:#21362d;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Golos Text",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}
+main{max-width:420px;margin:auto}
+h1{font-size:28px;margin-bottom:16px}
+.card{background:var(--card);border-radius:22px;padding:18px}
+label{display:block;color:var(--muted);font-size:14px;margin-bottom:8px}
+select,input,button{font-family:inherit;border:0;color:var(--ink)}
+select{width:100%;padding:12px;border-radius:12px;background:var(--soft);font-size:16px;font-weight:600}
+input,output{display:block;width:100%;margin-top:12px;background:none;font-size:36px;font-weight:700;overflow-wrap:anywhere}
+input{border-bottom:2px solid var(--soft)}
+input:focus{outline:0;border-color:var(--accent)}
+output{color:var(--accent)}
+button{background:var(--accent);color:var(--on);font-weight:700;cursor:pointer}
+#swap{display:block;width:58px;height:58px;margin:-8px auto;position:relative;border:4px solid var(--bg);border-radius:50%;font-size:24px}
+p{text-align:center;color:var(--muted);font-size:14px;margin-top:10px}
+#refresh{width:100%;padding:15px;margin-top:20px;border-radius:30px;font-size:16px}
+a{c
