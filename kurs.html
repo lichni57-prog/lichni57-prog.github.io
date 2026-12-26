@@ -1,0 +1,31 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Курс валют</title>
+<style>
+body{font:18px sans-serif;background:#eef5f1;color:#13261e;max-width:400px;margin:auto;padding:16px}
+div{background:#fff;border-radius:20px;padding:16px}
+select,input,output,button{display:block;box-sizing:border-box;width:100%;font:inherit;border:0;border-radius:12px;padding:12px;margin-top:8px;background:#e2f2ea}
+input,output{font-size:32px;font-weight:700}
+button{background:#0f7a52;color:#fff;margin:10px 0}
+output{color:#0f7a52}
+</style>
+<h1>Курс валют</h1>
+<div>Отдаю<select id="a"></select><input id="s" inputmode="decimal" value="100"></div>
+<button id="w">⇅ Поменять</button>
+<div>Получу<select id="b"></select><output id="r">…</output></div>
+<p id="t">Загрузка…</p>
+<a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
+<script>
+for(const x of [a,b])for(const c of "USD EUR RUB TJS UZS KZT KGS CNY TRY AED GBP".split(" "))x.add(new Option(c));
+b.value="TJS";
+let d;
+function f(){
+if(!d)return;
+const k=d.rates[b.value]/d.rates[a.value];
+r.value=(k*s.value.replace(",",".")||0).toFixed(2);
+t.textContent="1 "+a.value+" = "+k.toFixed(4)+" "+b.value+" ("+d.time_last_update_utc.slice(5,16)+")";
+}
+s.oninput=a.onchange=b.onchange=f;
+w.onclick=()=>{[a.value,b.value]=[b.value,a.value];f()};
+fetch("https://open.er-api.com/v6/latest/USD").then(x=>x.json()).then(x=>{d=x;f()}).catch(()=>t.textContent="Нет интернета");
+</script>
